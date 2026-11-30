@@ -164,6 +164,7 @@
   const dialog = document.querySelector("#videoDialog");
   const video = document.querySelector("#guideVideo");
   const videoTitle = document.querySelector("#videoTitle");
+  const videoHint = document.querySelector("#videoHint");
   const dialogClose = document.querySelector("#dialogClose");
   let dialogTrigger = null;
 
@@ -179,6 +180,7 @@
       if (!dialog || !video || !videoTitle) return;
       dialogTrigger = trigger;
       videoTitle.textContent = trigger.dataset.videoTitle || "视频教程";
+      if (videoHint) videoHint.textContent = "若未自动播放，请点击播放按钮；关闭窗口后会自动停止。";
       video.src = trigger.dataset.videoSrc;
       if (typeof dialog.showModal === "function") {
         dialog.showModal();
@@ -187,6 +189,10 @@
       }
       video.play().catch(() => {});
     });
+  });
+
+  video?.addEventListener("error", () => {
+    if (videoHint) videoHint.textContent = "视频加载失败，请刷新页面后重试。";
   });
 
   if (dialog) {
