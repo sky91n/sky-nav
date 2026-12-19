@@ -594,7 +594,7 @@ svg {
   stroke-linecap: round;
 }
 
-.dialog-shell video {
+.dialog-shell video:not([hidden]) {
   display: block;
   width: 100%;
   max-height: min(70vh, 560px);
@@ -607,6 +607,42 @@ svg {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
+}
+
+.video-dialog.is-link3 .dialog-shell {
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+}
+
+.link3-guide-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.link3-guide-toolbar p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.link3-guide-toolbar a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link3-guide-frame {
+  display: block;
+  width: 100%;
+  height: min(68dvh, 660px);
+  border: 1px solid rgba(30, 48, 52, 0.12);
+  border-radius: 16px;
+  background: #fff;
 }
 
 .toast {

@@ -165,6 +165,9 @@
   const video = document.querySelector("#guideVideo");
   const videoTitle = document.querySelector("#videoTitle");
   const videoHint = document.querySelector("#videoHint");
+  const link3Guide = document.querySelector("#link3Guide");
+  const link3GuideLink = document.querySelector("#link3GuideLink");
+  const link3GuideFrame = document.querySelector("#link3GuideFrame");
   const dialogClose = document.querySelector("#dialogClose");
   let dialogTrigger = null;
 
@@ -175,19 +178,37 @@
     video.load();
   };
 
-  document.querySelectorAll("[data-video-src]").forEach((trigger) => {
+  document.querySelectorAll("[data-video-src], [data-link3-guide]").forEach((trigger) => {
     trigger.addEventListener("click", () => {
       if (!dialog || !video || !videoTitle) return;
+      const showLink3 = trigger.hasAttribute("data-link3-guide");
+      if (showLink3 && (!link3Guide || !link3GuideLink || !link3GuideFrame)) return;
       dialogTrigger = trigger;
       videoTitle.textContent = trigger.dataset.videoTitle || "视频教程";
-      if (videoHint) videoHint.textContent = "若未自动播放，请点击播放按钮；关闭窗口后会自动停止。";
-      video.src = trigger.dataset.videoSrc;
+      dialog.classList.toggle("is-link3", showLink3);
+      video.hidden = showLink3;
+      if (videoHint) {
+        videoHint.hidden = showLink3;
+        videoHint.textContent = "若未自动播放，请点击播放按钮；关闭窗口后会自动停止。";
+      }
+      if (link3Guide) link3Guide.hidden = !showLink3;
+      if (!showLink3) video.src = trigger.dataset.videoSrc;
       if (typeof dialog.showModal === "function") {
         dialog.showModal();
       } else {
         dialog.setAttribute("open", "");
       }
-      video.play().catch(() => {});
+      if (showLink3) {
+        const frame = document.createElement("iframe");
+        frame.className = "link3-guide-frame";
+        frame.title = "Link3 原页：光遇视频教程";
+        frame.allow = "autoplay; fullscreen";
+        frame.allowFullscreen = true;
+        frame.src = link3GuideLink.href;
+        link3GuideFrame.replaceChildren(frame);
+      } else {
+        video.play().catch(() => {});
+      }
     });
   });
 
@@ -197,7 +218,11 @@
 
   if (dialog) {
     dialog.addEventListener("close", () => {
-      stopVideo();
+      if (dialog.classList.contains("is-link3")) {
+        link3GuideFrame?.replaceChildren();
+      } else {
+        stopVideo();
+      }
       dialogTrigger?.focus();
       dialogTrigger = null;
     });
