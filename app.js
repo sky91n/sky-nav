@@ -166,16 +166,42 @@
   const videoTitle = document.querySelector("#videoTitle");
   const videoHint = document.querySelector("#videoHint");
   const link3Guide = document.querySelector("#link3Guide");
+  const link3GuideMessage = document.querySelector("#link3GuideMessage");
   const link3GuideLink = document.querySelector("#link3GuideLink");
   const link3GuideFrame = document.querySelector("#link3GuideFrame");
+  const link3FallbackButton = document.querySelector("#link3FallbackButton");
   const dialogClose = document.querySelector("#dialogClose");
   let dialogTrigger = null;
+  const defaultHint = "若未自动播放，请点击播放按钮；关闭窗口后会自动停止。";
 
   const stopVideo = () => {
     if (!video) return;
     video.pause();
     video.removeAttribute("src");
     video.load();
+  };
+
+  const unloadLink3 = () => {
+    link3GuideFrame?.replaceChildren();
+  };
+
+  const showLink3Guide = (message) => {
+    if (!dialog || !video || !link3Guide || !link3GuideLink || !link3GuideFrame) return;
+    stopVideo();
+    unloadLink3();
+    dialog.classList.add("is-link3");
+    video.hidden = true;
+    if (videoHint) videoHint.hidden = true;
+    if (link3FallbackButton) link3FallbackButton.hidden = true;
+    if (link3GuideMessage) link3GuideMessage.textContent = message;
+    link3Guide.hidden = false;
+    const frame = document.createElement("iframe");
+    frame.className = "link3-guide-frame";
+    frame.title = "Link3 原页：光遇视频教程";
+    frame.allow = "autoplay; fullscreen";
+    frame.allowFullscreen = true;
+    frame.src = link3GuideLink.href;
+    link3GuideFrame.replaceChildren(frame);
   };
 
   document.querySelectorAll("[data-video-src], [data-link3-guide]").forEach((trigger) => {
@@ -185,44 +211,50 @@
       if (showLink3 && (!link3Guide || !link3GuideLink || !link3GuideFrame)) return;
       dialogTrigger = trigger;
       videoTitle.textContent = trigger.dataset.videoTitle || "视频教程";
-      dialog.classList.toggle("is-link3", showLink3);
-      video.hidden = showLink3;
-      if (videoHint) {
-        videoHint.hidden = showLink3;
-        videoHint.textContent = "若未自动播放，请点击播放按钮；关闭窗口后会自动停止。";
-      }
-      if (link3Guide) link3Guide.hidden = !showLink3;
-      if (!showLink3) video.src = trigger.dataset.videoSrc;
       if (typeof dialog.showModal === "function") {
         dialog.showModal();
       } else {
         dialog.setAttribute("open", "");
       }
       if (showLink3) {
-        const frame = document.createElement("iframe");
-        frame.className = "link3-guide-frame";
-        frame.title = "Link3 原页：光遇视频教程";
-        frame.allow = "autoplay; fullscreen";
-        frame.allowFullscreen = true;
-        frame.src = link3GuideLink.href;
-        link3GuideFrame.replaceChildren(frame);
-      } else {
-        video.play().catch(() => {});
+        showLink3Guide("请在下方 Link3 页面找到「插件版」，点开后播放。");
+        return;
       }
+      unloadLink3();
+      dialog.classList.remove("is-link3");
+      video.hidden = false;
+      if (videoHint) {
+        videoHint.hidden = false;
+        videoHint.textContent = defaultHint;
+      }
+      if (link3Guide) link3Guide.hidden = true;
+      if (link3FallbackButton) {
+        link3FallbackButton.hidden = !trigger.hasAttribute("data-link3-fallback");
+      }
+      video.src = trigger.dataset.videoSrc;
+      video.play().catch(() => {});
     });
   });
 
+  link3FallbackButton?.addEventListener("click", () => {
+    showLink3Guide("请在下方 Link3 页面找到「插件版」，点开后播放。");
+  });
+
   video?.addEventListener("error", () => {
+    if (!dialog?.open || !dialogTrigger) return;
+    if (dialogTrigger.hasAttribute("data-link3-fallback") && !dialog.classList.contains("is-link3")) {
+      showLink3Guide("站内直连暂时不可用，已在下方打开 Link3 原页；请点「插件版」播放。");
+      return;
+    }
     if (videoHint) videoHint.textContent = "视频加载失败，请刷新页面后重试。";
   });
 
   if (dialog) {
     dialog.addEventListener("close", () => {
-      if (dialog.classList.contains("is-link3")) {
-        link3GuideFrame?.replaceChildren();
-      } else {
-        stopVideo();
-      }
+      unloadLink3();
+      stopVideo();
+      dialog.classList.remove("is-link3");
+      if (link3FallbackButton) link3FallbackButton.hidden = true;
       dialogTrigger?.focus();
       dialogTrigger = null;
     });

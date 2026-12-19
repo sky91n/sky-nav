@@ -339,7 +339,8 @@ svg {
 .link-item:focus-visible,
 .handle:focus-visible,
 .share-button:focus-visible,
-.dialog-close:focus-visible {
+.dialog-close:focus-visible,
+.dialog-link3-button:focus-visible {
   outline: 3px solid rgba(20, 116, 130, 0.55);
   outline-offset: 3px;
 }
@@ -607,6 +608,20 @@ svg {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.55;
+}
+
+.dialog-link3-button {
+  margin: 6px 3px 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.55;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .video-dialog.is-link3 .dialog-shell {
