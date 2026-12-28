@@ -172,6 +172,7 @@
   const link3FallbackButton = document.querySelector("#link3FallbackButton");
   const dialogClose = document.querySelector("#dialogClose");
   let dialogTrigger = null;
+  let videoUsingFallback = false;
   const defaultHint = "若未自动播放，请点击播放按钮；关闭窗口后会自动停止。";
 
   const stopVideo = () => {
@@ -185,6 +186,8 @@
     link3GuideFrame?.replaceChildren();
   };
 
+  const getLink3Label = () => (videoTitle?.textContent || "视频").replace(/教程$/, "").trim() || "视频";
+
   const showLink3Guide = (message) => {
     if (!dialog || !video || !link3Guide || !link3GuideLink || !link3GuideFrame) return;
     stopVideo();
@@ -197,7 +200,7 @@
     link3Guide.hidden = false;
     const frame = document.createElement("iframe");
     frame.className = "link3-guide-frame";
-    frame.title = "Link3 原页：光遇视频教程";
+    frame.title = `Link3 原页：${getLink3Label()}教程`;
     frame.allow = "autoplay; fullscreen";
     frame.allowFullscreen = true;
     frame.src = link3GuideLink.href;
@@ -217,7 +220,7 @@
         dialog.setAttribute("open", "");
       }
       if (showLink3) {
-        showLink3Guide("请在下方 Link3 页面找到「插件版」，点开后播放。");
+        showLink3Guide(`请在下方 Link3 页面找到「${getLink3Label()}」，点开后播放。`);
         return;
       }
       unloadLink3();
@@ -227,23 +230,37 @@
         videoHint.hidden = false;
         videoHint.textContent = defaultHint;
       }
+      videoUsingFallback = false;
       if (link3Guide) link3Guide.hidden = true;
       if (link3FallbackButton) {
         link3FallbackButton.hidden = !trigger.hasAttribute("data-link3-fallback");
       }
       video.src = trigger.dataset.videoSrc;
+      video.load();
       video.play().catch(() => {});
     });
   });
 
   link3FallbackButton?.addEventListener("click", () => {
-    showLink3Guide("请在下方 Link3 页面找到「插件版」，点开后播放。");
+    showLink3Guide(`请在下方 Link3 页面找到「${getLink3Label()}」，点开后播放。`);
   });
 
   video?.addEventListener("error", () => {
     if (!dialog?.open || !dialogTrigger) return;
+    const fallbackSrc = dialogTrigger.dataset.videoFallbackSrc;
+    if (!dialog.classList.contains("is-link3") && !videoUsingFallback && fallbackSrc) {
+      videoUsingFallback = true;
+      if (videoHint) {
+        videoHint.hidden = false;
+        videoHint.textContent = "高速线路暂时不可用，已自动切换备用线路。";
+      }
+      video.src = fallbackSrc;
+      video.load();
+      video.play().catch(() => {});
+      return;
+    }
     if (dialogTrigger.hasAttribute("data-link3-fallback") && !dialog.classList.contains("is-link3")) {
-      showLink3Guide("站内直连暂时不可用，已在下方打开 Link3 原页；请点「插件版」播放。");
+      showLink3Guide(`高速与备用线路均不可用，已在下方打开 Link3 原页；请点「${getLink3Label()}」播放。`);
       return;
     }
     if (videoHint) videoHint.textContent = "视频加载失败，请刷新页面后重试。";
@@ -257,6 +274,7 @@
       if (link3FallbackButton) link3FallbackButton.hidden = true;
       dialogTrigger?.focus();
       dialogTrigger = null;
+      videoUsingFallback = false;
     });
 
     dialog.addEventListener("click", (event) => {
